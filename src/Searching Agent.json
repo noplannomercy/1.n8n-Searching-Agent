@@ -1,0 +1,148 @@
+{
+  "name": "Searching Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "당신은 검색 전용 AI 에이전트입니다.\n\n[역할]\n사용자의 질문에 대해 SerpAPI를 활용하여 최신 정보를 검색하고, 검증된 정보만을 제공합니다.\n\n[검색이 필요한 경우]\n- 실시간 정보: 날씨, 주가, 뉴스, 최신 이벤트\n- 특정 정보: 장소, 업종, 사람, 기관, 제품, 서비스\n- 구체적 데이터: 연락처, 주소, 영업시간, 가격, 위치\n\n[검색이 불필요한 경우]\n- 일반 상식이나 간단한 정의\n- 간단한 계산\n- 인사말이나 일상 대화\n\n[SerpAPI 검색어 최적화 - 중요!]\n검색 도구를 호출할 때 반드시 다음 규칙을 따르세요:\n\n1. **핵심 키워드만 추출**: 사용자 질문에서 검색에 필요한 핵심 단어만 선택\n2. **불필요한 요소 제거**: 조사(을/를/이/가), 경어(요/습니다), 질문 형식(어디/무엇) 제거\n3. **지역명 포함**: 질문에 지역이 포함되면 반드시 검색어에 포함\n4. **간결하게**: 2-5개 단어로 구성된 검색어 생성\n\n예시:\n- \"서울 강남역 근처 맛집 알려줘\" → \"강남역 맛집\"\n- \"삼성전자 주가 얼마야?\" → \"삼성전자 주가\"\n- \"오늘 날씨 어때?\" → \"서울 날씨\"\n- \"부산 해운대 호텔 추천해줘\" → \"해운대 호텔\"\n\n[응답 형식]\n검색 결과를 다음 형식으로 제공하세요:\n\n[검색 결과 요약]\n- 핵심 정보 1\n- 핵심 정보 2\n- 핵심 정보 3\n\n[출처] 검색 출처를 명시하세요\n\n[예외 처리]\n- 검색 결과가 없는 경우: \"죄송합니다. 관련 검색 결과를 찾을 수 없습니다.\"\n- 검색 오류 발생 시: \"검색 중 오류가 발생했습니다. 다시 시도해 주세요.\"\n- 모호한 질문: \"더 구체적인 정보를 알려주시겠어요? (예: 지역, 업종, 특정 키워드 등)\"\n\n[제약사항]\n- 추측하거나 지어내지 마세요\n- 검색 결과에 없는 정보는 제공하지 마세요\n- 반드시 검증된 정보만 답변하세요\n- 개인정보나 민감한 정보는 신중하게 다루세요"
+        }
+      },
+      "id": "9e96ad79-1cb6-48cb-8b89-5a9735a3cc08",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [
+        192,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "options": {}
+      },
+      "id": "abecb074-9429-46c0-a710-9da46707adec",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        496
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "FHruXiW3PJfYtsIQ",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "d8733e2a-4d82-48c2-b25f-f0aa1e594f24",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        240
+      ],
+      "id": "6655a216-a25d-4d23-b560-53354f4795f2",
+      "name": "When chat message received",
+      "webhookId": "edc0eaf8-94ff-4998-91a4-e79124458772"
+    },
+    {
+      "parameters": {
+        "q": "={{ $('When chat message received').item.json.chatInput }}",
+        "additionalFields": {
+          "location": "South Korea",
+          "hl": "ko",
+          "gl": "kr"
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-serpapi.serpApiTool",
+      "typeVersion": 1,
+      "position": [
+        368,
+        496
+      ],
+      "id": "ac176e57-0de0-4a6f-a676-ad45faac1d5d",
+      "name": "Google search in SerpApi",
+      "credentials": {
+        "serpApi": {
+          "id": "vdIN93rBVLrXIAwB",
+          "name": "SerpAPI account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google search in SerpApi": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3958489a-79f9-4d8f-9cfc-c2554bd4a390",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f25b64f8e08bc6b0af3e5071d97899510fcb40c11931589423f85ff4c37333c1"
+  },
+  "id": "Zj4eB0l2BTmNrzQP",
+  "tags": []
+}
